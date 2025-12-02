@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .form-wrapper {
+        max-width: 600px;
+        margin: auto;
+        background: white;
+        padding: 30px;
+        border-radius: 14px;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+    }
+</style>
+
+<div class="form-wrapper">
+    <h2 class="text-center fw-bold mb-4">Create Opportunity</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label">Title</label>
+            <input type="text" name="title" class="form-control" placeholder="Enter title" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" rows="4" placeholder="Describe..." required></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Required Skills</label>
+            <input type="text" name="required_skills" class="form-control" placeholder="Python, Django, etc.">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Last Date</label>
+            <input type="date" name="last_date" class="form-control" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Create Opportunity</button>
+
+    </form>
+</div>
+
+{% endblock %}

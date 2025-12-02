@@ -61,9 +61,9 @@
   </style>
 </head>
 <body>
-  <h2>👩‍🏫 Faculty Members</h2>
+  <h2>👩‍🏫 Faculty Members</h2> 
 
-  {% for faculty in faculty_list %}
+  {% for faculty in faculties %}
     <div class="faculty-card">
       <img src="{% if faculty.photo %}{{ faculty.photo.url }}{% else %}{% static 'images/default_profile.png' %}{% endif %}" alt="Profile">
 
@@ -82,7 +82,8 @@
       </div>
     </div>
   {% empty %}
-    <p style="text-align:center;">No faculty members found.</p>
+    <p style="text-align:center; color:#555;">No faculty members found.</p>
   {% endfor %}
+
 </body>
 </html>

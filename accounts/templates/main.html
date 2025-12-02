@@ -129,7 +129,8 @@
             <a href="{% url 'profile' %}">Your Profile</a>
             <a href="{% url 'discover_skills' %}">Discover Skills</a>
 
-            <a href="#">Post Opportunities</a>
+            <a href="{% url 'opportunity_list' %}" class="btn btn-primary">View Opportunities</a>
+
             <a href="{% url 'messages' %}">Messages</a>
             <a href="{% url 'login' %}">Logout</a>
         </nav>

@@ -17,6 +17,8 @@ from .models import FacultyProfile
 
 from django.template.loader import render_to_string
 
+from .models import Opportunity, Application
+from django.utils import timezone
 
 
 
@@ -335,3 +337,121 @@ def faculty_list(request):
     return render(request, 'faculty_list.html', {'faculties': faculties})
 
 # Create your views here.
+def login_view(request):
+    if request.method == "POST":
+        college_id = request.POST.get('college_id')
+        password = request.POST.get('password')
+
+        user = authenticate(request, username=college_id, password=password)
+
+        if user is not None:
+            login(request, user)
+
+            profile = UserProfile.objects.get(user=user)
+
+            # Redirect based on role
+            if profile.role == "student":
+                return redirect('main')  # your student home page
+
+            elif profile.role == "faculty":
+                return redirect('faculty_dashboard')
+
+            else:
+                return redirect('home')
+
+        else:
+            return render(request, 'login.html', {'error': 'Invalid credentials'})
+    
+    return render(request, 'login.html')
+
+
+
+@login_required
+def create_opportunity(request):
+    # Only faculty can create
+    profile = getattr(request.user, 'userprofile', None)
+    if not profile or profile.role != 'faculty':
+        messages.error(request, "Only faculty can create opportunities.")
+        return redirect('home')
+
+    if request.method == 'POST':
+        title = request.POST.get('title', '').strip()
+        description = request.POST.get('description', '').strip()
+        required_skills = request.POST.get('required_skills', '').strip()
+        last_date = request.POST.get('last_date', '').strip()  # yyyy-mm-dd
+
+        # build kwargs based on model field names
+        kwargs = {
+            'title': title,
+            'description': description,
+            'required_skills': required_skills,
+        }
+
+        # discover the date field name used in your model
+        field_names = [f.name for f in Opportunity._meta.get_fields()]
+        date_field = None
+        if 'last_date' in field_names:
+            date_field = 'last_date'
+        elif 'deadline' in field_names:
+            date_field = 'deadline'
+        if date_field and last_date:
+            kwargs[date_field] = last_date
+
+        # discover poster field
+        poster_field = 'posted_by' if 'posted_by' in field_names else ('faculty' if 'faculty' in field_names else None)
+        if poster_field:
+            kwargs[poster_field] = request.user
+
+        try:
+            Opportunity.objects.create(**kwargs)
+            messages.success(request, "Opportunity posted successfully.")
+            return redirect('opportunity_list')
+        except Exception as e:
+            messages.error(request, f"Could not create opportunity: {e}")
+
+    return render(request, 'opportunity_create.html')
+
+@login_required
+def opportunity_list(request):
+    opportunities = Opportunity.objects.all().order_by('-created_at')
+    return render(request, 'opportunity_list.html', {'opportunities': opportunities})
+
+
+@login_required
+def apply_opportunity(request, opportunity_id):
+    profile = request.user.userprofile
+    if profile.role != 'student':
+        messages.error(request, "Only students can apply for opportunities.")
+        return redirect('home')
+
+    opportunity = get_object_or_404(Opportunity, id=opportunity_id)
+
+    # Check if already applied
+    if Application.objects.filter(opportunity=opportunity, student=request.user).exists():
+        messages.info(request, "You have already applied for this opportunity.")
+    else:
+        Application.objects.create(
+            opportunity=opportunity,
+            student=request.user,
+            applied_on=timezone.now()
+        )
+        messages.success(request, "Applied successfully!")
+
+    return redirect('opportunity_list')
+
+
+
+@login_required
+def view_applicants(request, opportunity_id):
+    profile = request.user.userprofile
+    if profile.role != 'faculty':
+        messages.error(request, "Only faculty can view applicants.")
+        return redirect('home')
+
+    opportunity = get_object_or_404(Opportunity, id=opportunity_id)
+    applicants = Application.objects.filter(opportunity=opportunity).select_related('student')
+
+    return render(request, 'view_applicants.html', {
+        'opportunity': opportunity,
+        'applicants': applicants
+    })

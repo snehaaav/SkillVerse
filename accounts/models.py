@@ -61,3 +61,27 @@ class FacultyProfile(models.Model):
     def __str__(self):
         return self.user.get_full_name() or self.user.username
 # Create your models here.
+class Opportunity(models.Model):
+    faculty = models.ForeignKey(User, on_delete=models.CASCADE, related_name="opportunities")
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    required_skills = models.TextField(help_text="Comma-separated skills")
+    deadline = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.title
+
+
+class Application(models.Model):
+    opportunity = models.ForeignKey(Opportunity, on_delete=models.CASCADE, related_name="applications")
+    student = models.ForeignKey(UserProfile, on_delete=models.CASCADE, limit_choices_to={'role': 'student'})
+    applied_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=50, default="Pending")  # Pending / Selected / Rejected
+
+    class Meta:
+        unique_together = ('opportunity', 'student')
+        
+    def __str__(self):
+        return f"{self.student.username} → {self.opportunity.title}"

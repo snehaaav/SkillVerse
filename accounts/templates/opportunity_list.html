@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .op-container {
+        max-width: 900px;
+        margin: auto;
+    }
+
+    .op-card {
+        background: white;
+        padding: 25px;
+        border-radius: 14px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        margin-bottom: 25px;
+        transition: 0.3s ease;
+    }
+
+    .op-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+    }
+
+    .op-title {
+        font-weight: 700;
+        color: #2c3e50;
+    }
+</style>
+
+<h2 class="text-center fw-bold mb-4">Available Opportunities</h2>
+
+<div class="op-container">
+
+{% if opportunities %}
+    {% for opp in opportunities %}
+        <div class="op-card">
+            <h3 class="op-title">{{ opp.title }}</h3>
+
+            <p><strong>Description: </strong>{{ opp.description }}</p>
+
+            <p><strong>Required Skills:</strong> {{ opp.required_skills }}</p>
+
+            <p><strong>Last Date:</strong> {{ opp.last_date }}</p>
+
+            <p><strong>Posted By:</strong> {{ opp.posted_by.username }}</p>
+        </div>
+    {% endfor %}
+
+{% else %}
+    <p class="text-center text-muted">No opportunities posted yet.</p>
+{% endif %}
+
+</div>
+
+{% endblock %}

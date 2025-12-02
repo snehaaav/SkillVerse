@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Applicants for: {{ opportunity.title }}</h2>
+
+    {% if applicants %}
+        <table class="table table-bordered mt-3">
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Email</th>
+                    <th>Skills</th>
+                    <th>Applied On</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applicants %}
+                    <tr>
+                        <td>{{ app.student.userprofile.full_name }}</td>
+                        <td>{{ app.student.userprofile.email }}</td>
+                        <td>{{ app.student.userprofile.skills }}</td>
+                        <td>{{ app.applied_on }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No students have applied yet.</p>
+    {% endif %}
+</div>
+{% endblock %}
